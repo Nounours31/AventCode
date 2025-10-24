@@ -1,0 +1,208 @@
+Les Historiens utilisent à nouveau leur appareil sophistiqué, cette fois pour vous emmener au laboratoire de fabrication du prototype de combinaison 
+du pôle Nord… en 1518 ! Il s’avère qu’avoir un accès direct à l’histoire est très pratique pour un groupe d’historiens.
+
+Vous devez tout de même faire attention aux paradoxes temporels, et il sera donc important d’éviter toute personne de 1518 pendant 
+que les Historiens recherchent le Chef. Malheureusement, un seul garde patrouille dans cette partie du laboratoire.
+
+Peut-être pourriez-vous deviner où le garde ira à l’avance afin que les Historiens puissent fouiller en toute sécurité ?
+
+Commencez par créer une carte (votre entrée de puzzle) de la situation. Par exemple :
+
+....#.....
+.........#
+..........
+..#.......
+.......#..
+..........
+.#..^.....
+........#.
+#..........
+......#...
+
+La carte indique la position actuelle du garde avec ^ (pour indiquer que le garde est tourné vers le haut depuis la carte). 
+Tout obstacle (caisses, bureaux, réacteurs alchimiques, etc.) est indiqué par un #.
+
+En 1518, les gardes du laboratoire suivent un protocole de patrouille très strict qui consiste à répéter les étapes suivantes :
+
+Si quelque chose se trouve juste devant vous, tournez à droite de 90 degrés.
+Sinon, avancez d'un pas.
+
+En suivant ce protocole, le garde s'avance plusieurs fois jusqu'à atteindre un obstacle (ici, une pile de prototypes de combinaisons défaillants) :
+
+....#.....
+....^....#
+..........
+..#.......
+.......#..
+..........
+.#........
+........#.
+#..........
+......#...
+
+Comme un obstacle se trouve maintenant devant le garde, il tourne à droite avant de continuer tout droit dans sa nouvelle direction :
+
+....#.....
+........>#
+..........
+..#.......
+.......#..
+..........
+.#........
+........#.
+#.........
+......#...
+
+Atteignant un autre obstacle (une bobine de plusieurs polymères très longs), elle tourne à droite et continue sa descente :
+
+....#.....
+.........#
+..........
+..#.......
+.......#..
+..........
+.#......v.
+........#.
+#.........
+......#...
+
+Ce processus se poursuit un moment, mais le garde finit par quitter la zone cartographiée (après être passé devant un réservoir de solvant universel) :
+
+....#.....
+.........#
+..........
+..#.......
+.......#..
+..........
+.#.........
+........#.
+#.........
+......#v..
+
+En prédisant l'itinéraire du garde, vous pouvez déterminer les positions spécifiques du laboratoire qui se trouveront sur le chemin de patrouille. 
+En incluant la position de départ du garde, les positions visitées par le garde avant de quitter la zone sont indiquées par un X :
+
+....#.....
+....XXXXX#
+....X...X.
+..#.X...X.
+..XXXXX#X.
+..X.X.X.X.
+.#XXXXXXX.
+.XXXXXXX#.
+#XXXXXXX..
+......#X..
+
+Dans cet exemple, le garde visitera 41 positions distinctes sur votre carte.
+
+Découvrez le chemin du garde. Combien de positions distinctes le garde visitera-t-il avant de quitter la zone cartographiée ?
+
+Pour commencer, obtenez vos données de puzzle.
+
+
+--- Deuxième partie ---
+
+Alors que les Historiens commencent à contourner l'itinéraire de patrouille du garde, vous empruntez leur appareil sophistiqué et sortez du laboratoire. 
+Depuis la sécurité d'un placard à fournitures, vous remontez le temps au cours des derniers mois et enregistrez l'état nocturne du poste de garde du laboratoire 
+sur les murs du placard.
+
+Revenant après ce qui semble n'avoir duré que quelques secondes, les Historiens expliquent que la zone de patrouille du garde est tout simplement trop vaste 
+pour qu'ils puissent fouiller le laboratoire en toute sécurité sans se faire prendre.
+
+Heureusement, ils sont quasiment certains qu'ajouter une seule nouvelle obstruction ne provoquera pas de paradoxe temporel. 
+Ils aimeraient placer la nouvelle obstruction de manière à ce que le garde soit bloqué dans une boucle, rendant ainsi le reste du laboratoire plus sûr pour la fouille.
+
+Pour minimiser les risques de créer un paradoxe temporel, les Historiens aimeraient connaître toutes les positions possibles d'une telle obstruction. 
+La nouvelle obstruction ne peut pas être placée à la position de départ du garde : le garde s'y trouve déjà et le remarquerait.
+
+Dans l'exemple ci-dessus, il n'y a que six positions différentes où une nouvelle obstruction bloquerait le garde dans une boucle. 
+Les diagrammes de ces six situations utilisent 
+    O pour indiquer la nouvelle obstruction, 
+    | pour indiquer une position où le garde se déplace vers le haut/bas, 
+    - pour indiquer une position où le garde se déplace vers la gauche/droite, 
+    et + pour indiquer une position où le garde se déplace vers le haut/bas et vers la gauche/droite.
+
+Première option : placer une presse à imprimer à côté de la position de départ du garde :
+
+....#.....
+....+---+#
+....|...|.
+..#.|...|.
+....|..#|.
+....|...|.
+.#.O^---+.
+........#.
+#..........
+......#...
+
+Deuxième option : placer une pile de prototypes de combinaisons défaillants dans le quadrant inférieur droit de la zone cartographiée :
+
+....#.....
+....+---+#
+....|...|.
+..#.|...|.
+..+-+-+#|.
+..|.|.|.|.
+.#+-^-+-+.
+......O.#.
+#.........
+......#...
+
+Option trois : placer une caisse de prototype de tissu à presser pour cheminée à côté du bureau debout, dans le quadrant inférieur droit :
+
+....#.....
+....+---+#
+....|...|.
+..#.|...|.
+..+-+-+#|.
+..|.|.|.|.
+.#+-^-+-+.
+.+----+O#.
+#+----+...
+......#...
+
+Option quatre : placer un rétroencabulateur alchimique près du coin inférieur gauche :
+
+....#.....
+....+---+#
+....|...|. 
+..#.|...|.
+..+-+-+#|.
+..|.|.|.|.
+.#+-^-+-+.
+..|...|.#.
+#O+---+...
+......#...
+
+Option cinq : placer le rétroencabulateur alchimique un peu à droite :
+
+....#.....
+....+---+#
+....|...|.
+..#.|...|.
+..+-+-+#|.
+..|.|.|.|.
+.#+-^-+-+.
+....|.|.#.
+#..O+-+...
+......#...
+
+Option six : placer un bac de colle souveraine juste à côté du bac de solvant universel :
+
+....#.....
+....+---+#
+....|...|.
+..#.|...|.
+..+-+-+#|.
+..|.|.|.|.
+.#+-^-+-+.
+.+----++#.
+#+----++..
+......#O..
+
+Peu importe l'obstacle que vous choisissez, tant que vous et les Historiens pouvez le positionner sans que le garde ne le remarque. 
+L'important est d'avoir suffisamment d'options pour en trouver une qui minimise les paradoxes temporels. 
+Dans cet exemple, vous pouvez choisir six positions différentes.
+
+Vous devez bloquer le garde dans une boucle en ajoutant une seule nouvelle obstruction. 
+Combien de positions différentes pourriez-vous choisir pour cette obstruction ?

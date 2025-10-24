@@ -1,0 +1,106 @@
+Satisfait de ses recherches sur Cérès, l'escadron d'érudits suggère ensuite de parcourir les piles de papeterie du sous-sol 17.
+
+Le service d'impression du pôle Nord est plus actif que jamais à l'approche de Noël, et tandis que les historiens poursuivent leurs 
+recherches dans ce bâtiment historiquement important, un lutin aux commandes d'une imprimante bien connue vous fait signe.
+
+Le lutin doit vous reconnaître, car il vous explique sans tarder que les nouvelles mises à jour du manuel de sécurité des 
+vedettes ne s'imprimeront pas correctement. Ne pas mettre à jour les manuels de sécurité serait vraiment grave, alors vous proposez vos services.
+
+Les protocoles de sécurité indiquent clairement que les nouvelles pages des manuels de sécurité doivent être imprimées dans un ordre très précis. 
+La notation X|Y signifie que si les pages X et Y doivent être produites lors d'une mise à jour, la page X doit être imprimée avant la page Y.
+
+Le lutin vous fournit les règles d'ordre des pages et les pages à produire pour chaque mise à jour (votre saisie de puzzle), 
+mais il ne parvient pas à déterminer si chaque mise à jour présente les pages dans le bon ordre.
+
+Par exemple :
+
+47|53
+97|13
+97|61
+97|47
+75|29
+61|13
+75|53
+29|13
+97|29
+53|29
+61|53
+97|53
+61|29
+47|13
+75|47
+97|75
+47|61
+75|61
+47|29
+75|13
+53|13
+
+75,47,61,53,29
+97,61,53,29,13
+75,29,13
+75,97,47,61,53
+61,13,29
+97,13,75,29,47
+
+1. La première section spécifie les règles d'ordre des pages, une par ligne. 
+La première règle, 47|53, signifie que si une mise à jour inclut à la fois les pages 47 et 53, la page 47 doit être imprimée avant la page 53. 
+(La page 47 ne doit pas nécessairement être immédiatement avant la page 53 ; d'autres pages peuvent être insérées entre elles.)
+
+2. La deuxième section précise les numéros de page de chaque mise à jour. 
+La plupart des manuels de sécurité étant différents, les pages nécessaires aux mises à jour le sont également. 
+La première mise à jour, 75, 47, 61, 53, 29, comprend les pages 75, 47, 61, 53 et 29.
+
+3. Pour que les imprimantes fonctionnent au plus vite, commencez par identifier les mises à jour déjà dans le bon ordre.
+Dans l'exemple ci-dessus, la première mise à jour (75, 47, 61, 53, 29) est dans le bon ordre :
+    75 est correctement placé en premier, car des règles placent les pages suivantes après elle : 75|47, 75|61, 75|53 et 75|29.
+    47 est correctement placé en deuxième, car 75 doit être placé avant (75|47) et une page sur deux doit être placée après elle, 
+      conformément aux règles 47|61, 47|53 et 47|29.
+    61 est correctement placé au milieu, car 75 et 47 le précèdent (75|61 et 47|61) et 53 et 29 le suivent (61|53 et 61|29).
+    53 est correctement placé en quatrième, car il précède la page 29 (53|29).
+    29 est la seule page restante et est donc correctement placé en dernière.
+
+Comme la première mise à jour n'inclut pas certains numéros de page, les règles d'ordre concernant ces numéros manquants sont ignorées.
+
+Les deuxième et troisième mises à jour sont également dans le bon ordre selon les règles. 
+Comme la première, elles n'incluent pas tous les numéros de page, et seules certaines règles d'ordre s'appliquent donc ; 
+à chaque mise à jour, les règles d'ordre concernant les numéros de page manquants ne sont pas utilisées.
+
+La quatrième mise à jour, 75, 97, 47, 61, 53, n'est pas dans le bon ordre : elle imprimerait 75 avant 97, ce qui enfreint la règle 97|75.
+
+La cinquième mise à jour, 61, 13, 29, n'est pas non plus dans le bon ordre, car elle enfreint la règle 29|13.
+
+La dernière mise à jour, 97, 13, 75, 29, 47, n'est pas dans le bon ordre en raison de plusieurs règles enfreintes.
+
+Pour une raison inconnue, les elfes ont également besoin de connaître le numéro de page du milieu de chaque mise à jour imprimée. 
+Comme vous n'imprimez actuellement que les mises à jour correctement ordonnées, vous devrez trouver le numéro de page du milieu de chaque mise à jour 
+correctement ordonnée. Dans l'exemple ci-dessus, les mises à jour correctement ordonnées sont :
+
+75, 47, 61, 53, 29
+97, 61, 53, 29, 13
+75, 29, 13
+
+Ces mises à jour ont respectivement les numéros de page du milieu : 61, 53 et 29. L'addition de ces numéros de page donne 143.
+
+Bien sûr, soyez prudent : la liste des règles d'ordre des pages est plus longue et plus complexe que dans l'exemple ci-dessus.
+
+Déterminez quelles mises à jour sont déjà dans le bon ordre. 
+Qu'obtient-on en additionnant les numéros de page du milieu de ces mises à jour correctement ordonnées ?
+
+
+--- Deuxième partie ---
+
+Pendant que les elfes impriment les mises à jour correctement ordonnées, vous avez un peu de temps pour corriger les autres.
+
+Pour chaque mise à jour mal ordonnée, utilisez les règles d'ordre des pages pour remettre les numéros de page dans le bon ordre. 
+Dans l'exemple ci-dessus, voici les trois mises à jour mal ordonnées et leur ordre correct :
+
+75,97,47,61,53 deviennent 97,75,47,61,53.
+61,13,29 deviennent 61,29,13.
+97,13,75,29,47 deviennent 97,75,47,29,13.
+
+Après avoir pris uniquement les mises à jour mal ordonnées et les avoir correctement ordonnées, leurs numéros de page du milieu sont 47, 29 et 47. 
+En additionnant ces chiffres, on obtient 123.
+
+Trouvez les mises à jour qui ne sont pas dans le bon ordre. 
+Qu'obtenez-vous si vous additionnez les numéros de page du milieu après avoir correctement commandé uniquement ces mises à jour ?

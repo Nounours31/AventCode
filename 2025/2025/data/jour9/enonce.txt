@@ -1,0 +1,71 @@
+--- Jour 9 : Fragmenteur de disque ---
+
+Une nouvelle pression sur le bouton vous ramène dans les couloirs familiers de quelques sympathiques amphipodes ! 
+Heureusement que vous avez chacun votre mini-sous-marin personnel. Les Historiens s'élancent à la recherche du Chef, la plupart du temps en fonçant droit dans les murs.
+
+Alors que les Historiens découvrent rapidement comment piloter ces engins, vous remarquez un amphipode dans un coin qui peine avec son ordinateur. 
+Il essaie de libérer de l'espace libre contigu en compactant tous les fichiers, mais son programme ne fonctionne pas ; vous lui proposez votre aide.
+
+Il vous montre la carte du disque (votre entrée de puzzle) qu'il a déjà générée. Par exemple :
+
+2333133121414131402
+
+La carte du disque utilise un format dense pour représenter la disposition des fichiers et l'espace libre sur le disque. 
+Les chiffres alternent entre la longueur d'un fichier et la longueur de l'espace libre.
+
+Ainsi, une table de disque comme 12345 représenterait 
+    - un fichier d'un bloc, 
+    - deux blocs d'espace libre, 
+    - un fichier de trois blocs, 
+    - quatre blocs d'espace libre, 
+    - puis un fichier de cinq blocs. 
+Une table de disque comme 90909 représenterait trois fichiers de neuf blocs consécutifs (sans espace libre entre eux).
+
+Chaque fichier sur le disque possède également un numéro d'identification basé sur l'ordre des fichiers tels qu'ils apparaissent avant leur réorganisation, 
+en commençant par l'ID 0. 
+Ainsi, la table de disque 12345 comporte trois fichiers : 
+    - un fichier d'un bloc avec l'ID 0, 
+    - un fichier de trois blocs avec l'ID 1 
+    - et un fichier de cinq blocs avec l'ID 2. 
+Chaque bloc est composé d'un caractère, les chiffres correspondant à l'ID du fichier et à l'ID . 
+Pour l'espace libre, la table de disque 12345 représente les blocs suivants :
+    0..111....22222
+
+Le premier exemple ci-dessus, 2333133121414131402, représente les blocs suivants :
+
+00...111...2...333.44.5555.6666.777.888899
+
+L'amphipode souhaite déplacer les blocs de fichiers un par un, de l'extrémité du disque vers le bloc d'espace libre le plus à gauche 
+(jusqu'à ce qu'il ne reste plus d'espace entre les blocs de fichiers). 
+Pour la table de disque 12345, le processus se présente comme suit :
+
+0..111....22222
+02.111....2222.
+022111....222..
+0221112...22...
+02211122..2....
+022111222......
+
+Le premier exemple nécessite quelques étapes supplémentaires :
+
+00...111...2...333.44.5555.6666.777.888899
+009..111...2...333.44.5555.6666.777.88889.
+0099.111...2...333.44.5555.6666.777.8888..
+00998111...2...333.44.5555.6666.777.888...
+009981118..2...333.44.5555.6666.777.88....
+0099811188.2...333.44.5555.6666.777.8.....
+009981118882...333.44.5555.6666.777.......
+0099811188827..333.44.5 555.6666.77........
+00998111888277.333.44.5555.6666.7.........
+009981118882777333.44.5555.6666..........
+009981118882777333644.5555.666............
+00998111888277733364465555.66.............
+0099811188827773336446555566..............
+
+La dernière étape de ce processus de compactage des fichiers consiste à mettre à jour la somme de contrôle du système de fichiers. 
+Pour calculer cette somme, additionnez le résultat de la multiplication de la position de chaque bloc par l'identifiant du fichier qu'il contient. Le bloc le plus à gauche est en position 0. 
+Si un bloc contient de l'espace libre, ignorez-le.
+
+Poursuivons avec le premier exemple : la position des premiers blocs multipliée par leur identifiant de fichier est : 0 * 0 = 0, 1 * 0 = 0, 2 * 9 = 18, 3 * 9 = 27, 4 * 8 = 32, etc. Dans cet exemple, la somme de contrôle est la somme de ces valeurs, soit 1928.
+
+Compactez le disque dur de l'amphipode en utilisant le processus demandé. Quelle est la somme de contrôle du système de fichiers obtenue ? (Attention au copier-coller de l'entrée pour ce puzzle ; il s'agit d'une seule et très longue ligne.)
