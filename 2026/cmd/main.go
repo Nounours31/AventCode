@@ -13,5 +13,5 @@ func main() {
 	day2.Solve0("input_d2_1.txt")
 	day3.Solve0("input_d3_1.txt")
 	day4.Solve0("input_d4_1.txt")
-	day5.Solve0("input_d5_0.txt")
+	day5.Solve2("input_d5_1.txt")
 }

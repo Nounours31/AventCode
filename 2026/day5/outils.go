@@ -1,98 +1,99 @@
 package day5
 
-import "strings"
+import (
+	"fmt"
+	"sort"
+	"strconv"
+	"strings"
+)
 
-// Entry represents one key-value pair from an integer map.
-type Entry struct {
-	Key   int
-	Value int
+func EvaluateBouttons(tousBouttons []Boutton) int {
+	input := ""
+	for _, b := range tousBouttons {
+		input = b.Apply(input)
+	}
+	return EvaluateAllChemins(tousBouttons)
 }
 
-func ChercheCodeBarre(ligne []byte) int {
-	frequence := 1
-	frequenceMax := len(ligne) - 1
-
-	for frequence <= frequenceMax {
-		pattern := make([]byte, frequence)
-		copy(pattern, ligne[:frequence])
-
-		patternValid := true
-		var i int = 0
-		for ; patternValid; i += frequence {
-			// ne pas deborder
-			tailleMasque := min(len(ligne)-i, frequence)
-			if (tailleMasque <= 0) || (i >= len(ligne)) {
-				break
-			}
-
-			if MyCompare(string(ligne[i:i+tailleMasque]), string(pattern), tailleMasque) == 0 {
-			} else {
-				// -------------------------
-				// Est ce que le pattern contient '?'
-				// Si oui je peux essayer de le remplacer par la lettre correspondante
-				// -------------------------
-				if strings.Contains(string(pattern), "?") {
-					// Je remplace dans pattern par la lettre correspondante et je reteste
-					hasChanged := false
-					for k := 0; (k < frequence) && (i+k < len(ligne)); k++ {
-						if pattern[k] == '?' && ligne[i+k] != '?' {
-							pattern[k] = ligne[i+k]
-							hasChanged = true
-						}
-					}
-					if !hasChanged {
-						patternValid = false
-					}
-					// je reteste le pattern modifié
-					i = 0
-				} else {
-					patternValid = false
-				}
-			}
-		}
-		if patternValid {
-			return frequence
-		} else {
-			frequence++
-		}
+func EvaluateAllChemins(tousBouttons []Boutton) int {
+	var res map[int]string = make(map[int]string)
+	profondeur := 3
+	input := ""
+	x, _ := strconv.Atoi(input)
+	if res[x] == "" {
+		res[x] = "(no button)"
 	}
-	return frequence
+	_evaluateAllChemins(tousBouttons, input, profondeur, res, "")
+
+	keys := make([]int, 0, len(res))
+	for k := range res {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+	somme := 0
+	for _, k := range keys {
+		fmt.Println(k, res[k])
+		somme += k
+	}
+	return somme
 }
 
-func MyCompare(ligne, pattern string, tailleMasque int) int {
-	for i := 0; i < tailleMasque; i++ {
-		if ligne[i] == byte('?') {
-			continue
-		}
-		if ligne[i] != pattern[i] {
-			return 1
-		}
+func _evaluateAllChemins(tousBouttons []Boutton, input string, profondeur int, res map[int]string, chemin string) {
+	if profondeur == 0 {
+		return
 	}
-	return 0
+
+	for _, b := range tousBouttons {
+		newInput := b.Apply(input)
+		x, _ := strconv.Atoi(newInput)
+		if res[x] == "" {
+			res[x] = chemin + b.String()
+		}
+		_evaluateAllChemins(tousBouttons, newInput, profondeur-1, res, chemin+b.String())
+	}
 }
 
-func ChercheCarre2(arbres [][]bool) int {
-	// ----->j
-	// |
-	// V i
-	nbCarres := 0
-	for i := 0; i < len(arbres); i++ {
-		for j := 0; j < len(arbres[i]); j++ {
-			for offsetI := 0; offsetI < len(arbres); offsetI++ {
-				for offsetJ := 1; offsetJ < len(arbres[i]); offsetJ++ {
-					isValid := i+offsetI+offsetJ < len(arbres)
-					isValid = isValid && j+offsetJ < len(arbres[i])
-					isValid = isValid && j+offsetJ-offsetI >= 0
-					isValid = isValid && j-offsetI < len(arbres[i]) && j-offsetI >= 0
+var allResEvenWrong map[int]string = make(map[int]string)
 
-					if isValid {
-						if arbres[i][j] && arbres[i+offsetI][j+offsetJ] && arbres[i+offsetI+offsetJ][j+offsetJ-offsetI] && arbres[i+offsetJ][j-offsetI] {
-							nbCarres++
-						}
-					}
-				}
-			}
-		}
+func EvaluateAllCheminsV2(tousBouttons []Boutton) int {
+	var res map[int]string = make(map[int]string)
+	input := ""
+	x, _ := strconv.Atoi(input)
+	if res[x] == "" {
+		res[x] = "(no button)"
+		allResEvenWrong[x] = "(no button)"
 	}
-	return nbCarres
+	_evaluateAllCheminsV2(tousBouttons, input, res, "")
+
+	keys := make([]int, 0, len(res))
+	for k := range res {
+		keys = append(keys, k)
+	}
+	sort.Ints(keys)
+	somme := 0
+	for _, k := range keys {
+		// fmt.Println(k, res[k])
+		fmt.Println(k)
+		somme += k
+	}
+	return somme
+}
+
+func _evaluateAllCheminsV2(tousBouttons []Boutton, input string, res map[int]string, chemin string) {
+	for _, b := range tousBouttons {
+		newInput := b.Apply(input)
+		x, _ := strconv.Atoi(newInput)
+
+		if strings.Contains(allResEvenWrong[x], "#"+input+b.String()+"#") {
+			return
+		}
+		allResEvenWrong[x] = allResEvenWrong[x] + "#" + input + b.String() + "#"
+
+		if x >= 10000 {
+			newInput = input
+			x, _ = strconv.Atoi(newInput)
+		}
+		res[x] = chemin + b.String()
+		_evaluateAllCheminsV2(tousBouttons, newInput, res, chemin+b.String())
+	}
 }
