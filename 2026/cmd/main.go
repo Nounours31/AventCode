@@ -21,5 +21,5 @@ func main() {
 	day6.Solve0("input_d6_1.txt")
 	day7.Solve0("E:\\Github\\AventCode\\2026\\day7\\input_d7_1.txt")
 	day8.Solve0("E:\\Github\\AventCode\\2026\\day8\\input_1.txt")
-	day9.Solve1("E:\\Github\\AventCode\\2026\\day9\\input_0.1.txt")
+	day9.Solve2("E:\\Github\\AventCode\\2026\\day9\\input_0.txt")
 }

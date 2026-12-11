@@ -2,6 +2,8 @@ package day9
 
 import "fmt"
 
+const debug = true
+
 type Position int
 
 func (this Position) Oppose() Position {
@@ -121,12 +123,16 @@ const (
 	E
 	W
 	postionCount
+)
 
+const (
 	Ferme Status = iota
 	Libre
 	Connecte
 	statusCount
+)
 
+const (
 	TypeCnx_F Type = iota
 	TypeCnx_L
 	TypeCnx_7
@@ -146,6 +152,21 @@ type Tuile struct {
 	connectionStatus map[Position]Status
 	connectionType   Type
 	position         Coordonnee
+}
+
+func (this *Tuile) Next(g *Grille, marquees map[*Tuile]int) *Tuile {
+	if this.GetType() == TypeCnx_Unknown {
+		return nil
+	}
+	for position := range postionCount {
+		if this.GetPort(position) == Connecte {
+			t2 := this.GetTuileConnected(g, position)
+			if marquees[t2] == 0 && t2.GetType() != TypeCnx_Unknown {
+				return t2
+			}
+		}
+	}
+	return nil
 }
 
 func TuileFromChar(c rune) *Tuile {
@@ -170,6 +191,26 @@ func (this *Tuile) GetTuileAdjacente(g *Grille) map[Position]*Tuile {
 	retour[S] = g.Get(x, y+1)
 	retour[E] = g.Get(x+1, y)
 	retour[W] = g.Get(x-1, y)
+	return retour
+}
+
+func (this *Tuile) GetTuileConnected(g *Grille, p Position) *Tuile {
+	x := this.position.x
+	y := this.position.y
+
+	var retour *Tuile = nil
+	if p == N {
+		retour = g.Get(x, y-1)
+	}
+	if p == S {
+		retour = g.Get(x, y+1)
+	}
+	if p == E {
+		retour = g.Get(x+1, y)
+	}
+	if p == W {
+		retour = g.Get(x-1, y)
+	}
 	return retour
 }
 
@@ -239,6 +280,10 @@ func (this *Tuile) StringSimplifie() string {
 	return retour
 }
 
+func (this *Tuile) GetNbPortferme() int {
+	return this._getNbPortOpen(Ferme)
+}
+
 func (this *Tuile) GetNbPortOpen() int {
 	return this._getNbPortOpen(Libre)
 }
@@ -257,48 +302,98 @@ func (this *Tuile) _getNbPortOpen(s Status) int {
 	return nbPort
 }
 
-func (this *Tuile) ConnectOpenPort() {
-	this._connectOpenPort(Libre)
-}
-
-func (this *Tuile) ConnectConnectedPort() {
-	this._connectOpenPort(Connecte)
-}
-
-func (this *Tuile) _connectOpenPort(s Status) {
+func (this *Tuile) ConnectPort() bool {
+	modifFaite := false
 	if this.GetType() != TypeCnx_Unknown {
 		panic("Cannot change Type")
+		// return modifFaite
 	}
-	if this.GetPort(N) == s && this.GetPort(E) == s {
-		this.SetType(TypeCnx_L)
-		this.SetPort(S, Ferme)
-		this.SetPort(W, Ferme)
+	// on connect si le status de port est:
+	//	- 2 ferme et les deux autre libre ou cnx
+	//  - 2 cnx
+	cas1 := this.GetNbPortferme() == 2 && ((this.GetNbPortConnecte() + this.GetNbPortOpen()) == 2)
+	cas2 := (this.GetNbPortConnecte() == 2)
+	if !(cas1 || cas2) {
+		fmt.Printf("Cannot connect\n")
+		return modifFaite
 	}
-	if this.GetPort(N) == s && this.GetPort(W) == s {
-		this.SetType(TypeCnx_J)
-		this.SetPort(S, Ferme)
-		this.SetPort(E, Ferme)
+	if cas1 {
+		if this.GetPort(N) != Ferme && this.GetPort(E) != Ferme {
+			this.SetType(TypeCnx_L)
+			this.SetPort(S, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(N) != Ferme && this.GetPort(W) != Ferme {
+			this.SetType(TypeCnx_J)
+			this.SetPort(S, Ferme)
+			this.SetPort(E, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(N) != Ferme && this.GetPort(S) != Ferme {
+			this.SetType(TypeCnx_Barre)
+			this.SetPort(E, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(S) != Ferme && this.GetPort(E) != Ferme {
+			this.SetType(TypeCnx_F)
+			this.SetPort(N, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(S) != Ferme && this.GetPort(W) != Ferme {
+			this.SetType(TypeCnx_7)
+			this.SetPort(N, Ferme)
+			this.SetPort(E, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(E) != Ferme && this.GetPort(W) != Ferme {
+			this.SetType(TypeCnx_Tiret)
+			this.SetPort(S, Ferme)
+			this.SetPort(N, Ferme)
+			modifFaite = true
+		}
 	}
-	if this.GetPort(N) == s && this.GetPort(S) == s {
-		this.SetType(TypeCnx_Barre)
-		this.SetPort(E, Ferme)
-		this.SetPort(W, Ferme)
+	if cas2 {
+		if this.GetPort(N) == Connecte && this.GetPort(E) == Connecte {
+			this.SetType(TypeCnx_L)
+			this.SetPort(S, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(N) == Connecte && this.GetPort(W) == Connecte {
+			this.SetType(TypeCnx_J)
+			this.SetPort(S, Ferme)
+			this.SetPort(E, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(N) == Connecte && this.GetPort(S) == Connecte {
+			this.SetType(TypeCnx_Barre)
+			this.SetPort(E, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(S) == Connecte && this.GetPort(E) == Connecte {
+			this.SetType(TypeCnx_F)
+			this.SetPort(N, Ferme)
+			this.SetPort(W, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(S) == Connecte && this.GetPort(W) == Connecte {
+			this.SetType(TypeCnx_7)
+			this.SetPort(N, Ferme)
+			this.SetPort(E, Ferme)
+			modifFaite = true
+		}
+		if this.GetPort(E) == Connecte && this.GetPort(W) == Connecte {
+			this.SetType(TypeCnx_Tiret)
+			this.SetPort(S, Ferme)
+			this.SetPort(N, Ferme)
+			modifFaite = true
+		}
 	}
-	if this.GetPort(S) == s && this.GetPort(E) == s {
-		this.SetType(TypeCnx_F)
-		this.SetPort(N, Ferme)
-		this.SetPort(W, Ferme)
-	}
-	if this.GetPort(S) == s && this.GetPort(W) == s {
-		this.SetType(TypeCnx_7)
-		this.SetPort(N, Ferme)
-		this.SetPort(E, Ferme)
-	}
-	if this.GetPort(E) == s && this.GetPort(W) == s {
-		this.SetType(TypeCnx_Tiret)
-		this.SetPort(S, Ferme)
-		this.SetPort(N, Ferme)
-	}
+	return modifFaite
 }
 
 func (this *Tuile) GetNbConnectedPortAdjacent(g *Grille) int {
@@ -443,20 +538,28 @@ func (this *Grille) StringSimplifie() string {
 	return retour
 }
 
-func (this *Grille) Propagate() {
+func (this *Grille) Propagate() error {
 	fin := false
 	finPropagation := false
+	var err error = nil
 	for !fin {
 		for !finPropagation {
-			finPropagation = _propagationDesPorts(this)
-			finPropagation = _propagationDesTypes(this)
+			finPropagation, err = _propagationDesPorts(this)
+			if err != nil {
+				return err
+			}
 		}
+		fin = finPropagation
 	}
+	return nil
 }
 
-func _propagationDesPorts(this *Grille) bool {
+func _propagationDesPorts(this *Grille) (bool, error) {
 	fin := true
 
+	if debug {
+		fmt.Printf("%s\n", this.StringSimplifie())
+	}
 	for i := 0; i < len(*this); i++ {
 		for j := 0; j < len((*this)[i]); j++ {
 			t := (*this)[i][j]
@@ -481,7 +584,7 @@ func _propagationDesPorts(this *Grille) bool {
 							}
 						} else {
 							if allTuileAdjcente[pos].GetPort(positionOppose) != Ferme {
-								panic("impossibel de mofifier le status d'une tuime deja typee")
+								return true, fmt.Errorf("cas impossibel de mofifier le status d'une tuime deja typee")
 							}
 						}
 					}
@@ -501,66 +604,22 @@ func _propagationDesPorts(this *Grille) bool {
 							}
 						} else {
 							if allTuileAdjcente[pos].GetPort(positionOppose) != Connecte {
-								panic("impossibel de mofifier le status d'une tuime deja typee V2")
+								return true, fmt.Errorf("cas Impossible")
 							}
 						}
 					}
 				}
 			}
 
-			// j'ai uniquement 2 ports connecte alors si je suis unknown je change de type
-			if t.GetType() == TypeCnx_Unknown && t.GetNbPortOpen() == 2 && t.GetNbPortConnecte() == 0 {
-				t.ConnectOpenPort()
-				fin = false
+			// j'ai deux ports ferme et je n'ai pas de type -> je connecte
+			if t.GetType() == TypeCnx_Unknown {
+				modifFaite := t.ConnectPort()
+				fin = fin && !modifFaite
 			}
 
-			// j'ai uniquement 2 ports connecte alors si je suis unknown je change de type
-			if t.GetType() == TypeCnx_Unknown && t.GetNbPortConnecte() == 2 {
-				t.ConnectConnectedPort()
-				fin = false
-			}
-
-			// j'ai uniquement 2 ports connecte alors si je suis unknown je change de type
-			if t.GetType() == TypeCnx_Unknown && t.GetNbPortConnecte() == 1 {
-				t.ConnectConnectedPort()
-				fin = false
-			}
 		}
 	}
-	return fin
-}
-
-func _propagationDesTypes(this *Grille) bool {
-	fin := true
-
-	for i := 0; i < len(*this); i++ {
-		for j := 0; j < len((*this)[i]); j++ {
-			t := (*this)[i][j]
-
-			if t.GetType() != TypeCnx_Unknown {
-				continue
-
-			}
-			// j'ai uniquement 2 ports connecte alors si je suis unknown je change de type
-			if t.GetNbPortOpen() == 2 && t.GetNbPortConnecte() == 0 {
-				t.ConnectOpenPort()
-				fin = false
-			}
-
-			// j'ai 2 ports connecte alors si je suis unknown je change de type
-			if t.GetNbPortConnecte() == 2 {
-				t.ConnectConnectedPort()
-				fin = false
-			}
-
-			// j'ai uniquement 2 ports connecte alors si je suis unknown je change de type
-			if t.GetNbPortConnecte() == 1 && t.GetNbPortOpen() == 1 {
-				t.ConnectConnectedPort()
-				fin = false
-			}
-		}
-	}
-	return fin
+	return fin, nil
 }
 
 func (this *Grille) Prix() int {
@@ -573,4 +632,96 @@ func (this *Grille) Prix() int {
 		}
 	}
 	return prix
+}
+
+func (this *Grille) GetNbDiezePod() int {
+	nb := 0
+	for i := 0; i < len(*this); i++ {
+		for j := 0; j < len((*this)[i]); j++ {
+			t := (*this)[i][j]
+			if t.GetType() == TypeCnx_Dieze {
+				nb++
+			}
+		}
+	}
+	return nb
+}
+
+func (this *Grille) TailleGrille() int {
+	out := this.GetNbDiezePod()
+	return (len(*this) * len((*this)[0])) - out
+}
+
+func (this *Grille) TailleChemin() int {
+	marquees := make(map[*Tuile]int)
+	marquees[(*this)[0][0]] = 1
+	chemin := fmt.Sprintf("%s", (*this)[0][0].StringSimplifie())
+	retour := this._tailleChemin((*this)[0][0], 1, marquees, chemin)
+	return retour
+}
+
+func (this *Grille) _tailleChemin(t *Tuile, taille int, marquees map[*Tuile]int, chemin string) int {
+	t2 := t.Next(this, marquees)
+	if t2 == nil {
+		fmt.Printf("Chemin: %s\n", chemin)
+		return taille
+	}
+	marquees[t2] = 1
+	chemin += fmt.Sprintf("%s", t2.StringSimplifie())
+	return this._tailleChemin(t2, taille+1, marquees, chemin)
+}
+
+var ModifedTuile map[*Tuile]int
+
+func (this *Grille) Propagate2() bool {
+	this.Propagate()
+	v := this.TailleGrille()
+
+	ModifedTuile = make(map[*Tuile]int)
+	return this._propagate2(v, 1)
+}
+
+func (this *Grille) GetFirstUnknownTuile() *Tuile {
+	for i := 0; i < len(*this); i++ {
+		for j := 0; j < len((*this)[i]); j++ {
+			t := (*this)[i][j]
+			if t.GetType() == TypeCnx_Unknown {
+				return t
+			}
+		}
+	}
+	return nil
+}
+
+func (this *Grille) _propagate2(tailleGrille int, debugProfondeur int) bool {
+	u := this.TailleChemin()
+	v := tailleGrille
+	if u == v {
+		return true
+	} else {
+		fmt.Printf("Chemin: FL7JFL7JFL-J|F7L7LJ|7LFJ|7FJFJL|7-\n")
+		fmt.Printf("Prof: %d - Dt: %d - Chemin Taille %d - Taille Grille %d", debugProfondeur, (v - u), u, v)
+	}
+	tuileAChange := this.GetFirstUnknownTuile()
+	if tuileAChange == nil {
+		return false
+	}
+	debugX := tuileAChange.position.x
+	debugY := tuileAChange.position.y
+	if debugX == debugY {
+		debugX = 1
+	}
+
+	for typeTuile := range typeCount {
+		tuileAChange.SetType(typeTuile)
+		this.RemoveUID(UID)
+		if err := this.Propagate(UID); err != nil {
+			continue
+		}
+
+		if this._propagate2(tailleGrille, debugProfondeur+1) {
+			return true
+		}
+	}
+	return false
 }
