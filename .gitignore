@@ -5,3 +5,5 @@
 build
 .eclipse/
 .gradleCacheUser/
+/.agent-scripts/** 
+**/__debug_bin*exe*

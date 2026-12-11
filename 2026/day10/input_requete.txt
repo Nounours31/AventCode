@@ -1,0 +1,59 @@
+Utilise les classes:
+- E:\Github\AventCode\2026\day6\GrapheV2.go
+- E:\Github\AventCode\2026\day6\NodeV2.go
+
+GrapheV2 represente une structure de graghe.
+Dans mon cas particulier je sais que le graphe que je genere est plan, carré, que je vais appelle grille.
+Chaque sommet de cette grille a donc pour coordonnee (i, j) tel que 0x0 <= i,j <= (taille carre) x (taille caree) 
+
+mon algo de numerotage est le suivant:
+- choisir un noeud du graphe que je vais appelle racine 
+    ce noeud est l'un des noeuds parmis les 4 sommets du carre
+    je sais le reconnaitre car ces noeud n'ont que deux arc sortant
+
+- je prend le premier arc sorant de racine, cela va etre mon axe des abscisse
+
+- je prend le second arc sortant de racine, cela va etre mon axe des ordonnees
+
+- je progresse le long des axe selon le principe:
+   * je marque le noeud courant et je met ses coordonnees (i, 0) pour les abscisses
+   * le noeud a 3 arcs sortant
+       . l'un est le noeud precedent, qui est marque je l'oublie
+       . l'autre me mene a un noeud qui a 4 arc sortant (c'est un noud intern) je l'oublie
+       . le dernier est le noeud suivant celui que je cherche
+       . je progresse recursicement ainsi
+   * lorsque le noeud a  2 arc sortant
+       . c'est la racine, je dois continuer
+       . c'est le noeud final de ma recurssion, je le marquen je mes ses corrdonnee et j'ai fini
+
+- ceci est a faire pour les deux axes
+
+- je vais ensuite passe aux noeuds interne, pour cela:
+   * je determine ma nouvelle racine: c'est le noeud fils commun aux noeuds de coordonnees (1,0) et (0,1)
+   * les coordonnes sont (1,1) et je le marque 
+   * je progesse ensuite le long de l'axe. le noeud suivant est 
+        axe des abscisses: le fils commun non marque entre le noeud courant de coordonnee (i,j) et le noeud (i, j-1) 
+        axe des ordonnees: le fils commun non marque entre le noeud courant de coordonnee (i,j) et le noeud (i-1, j)
+    * j'ai fini lorque je marque la derniere racine au coordonne (taille carre, taille carre)
+
+peux tu m'ecire cet algo s'il te plait 
+
+-----------------------------------------------------------
+Parfait, la suite maintenant
+
+Un noeud n a pour nom la valeur n.nom
+Ma grille a ses coordonees que nous vennons de calculer dans le repere appelle R0
+
+Dans le repere R1, les noeuds n'ont pas les meme coordonnees. 
+Je connais les coordonnees de 3 noeuds particuliers dans R1:
+    1. nom="1" coordonnees=(47,30)
+    2. nom="2" coordonnees=(29,59)
+    3. nom="3" coordonnees=(56,35)
+
+Calcule moi la matrice de passage de R0 a R1
+
+Cree une methode GetCoordoneeDansR1 qui prend en entree le nom d'un noeud et donne ses coordonnees dans R1
+
+Explique moi comment avec ce que tu as ecrit si je te donne un GrapheV2 appelle G  je peux trouver les coordonnees dans R1 d'un noeud N de G
+
+
